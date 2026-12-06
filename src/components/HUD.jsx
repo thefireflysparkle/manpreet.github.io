@@ -128,7 +128,7 @@ export default function HUD({ T, sectionIndex, viewport, jumpTo }) {
             ))}
           </div>
         </div>
-        <span className="hud-hint">[ scroll · W A S D · 1-4 ]</span>
+        <span className="hud-hint">[ scroll · W A S D · 1-5 ]</span>
       </motion.div>
 
       {/* identity stamp — bottom left */}

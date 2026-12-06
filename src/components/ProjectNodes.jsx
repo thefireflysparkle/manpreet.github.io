@@ -4,14 +4,14 @@ import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { projects } from "../data/portfolio";
 import { SECTION_ANCHORS } from "./CameraRig";
-import { fibonacciSphere } from "../lib/math";
 
 // ════════════════════════════════════════════════════════════════
 //  ProjectNodes
 //
-//  Projects render as wireframe octahedron nodes around the 0x01
-//  anchor. Positions are computed by `fibonacciSphere(N)` so adding
-//  a project to portfolio.js just slots it in — no manual coords.
+//  Projects render as wireframe octahedron nodes in a tidy row under
+//  the 0x01 heading. Positions are computed by `rowLayout(N)` so
+//  adding a project to portfolio.js just slots it in (rows wrap after
+//  MAX_PER_ROW) — no manual coords.
 //
 //  Hovering a node projects the architectural breakdown via Drei's
 //  <Html> overlay (crisp DOM text, not blurry WebGL type).
@@ -21,10 +21,32 @@ const ANCHOR = SECTION_ANCHORS[1]; // 0x01 PROOFS anchor
 
 // Layout tuning — keep these in one place so the whole grid can be
 // rebalanced from a single edit when the project list grows.
-const CLUSTER_RADIUS = 2.0;   // spread of the project cluster
-const NODE_SIZE      = 0.26;  // octahedron size
-const Z_SQUASH       = 0.55;  // flatten depth so nothing sits too far back
-const Y_SQUASH       = 0.65;  // compress vertical so no node escapes the viewport
+const NODE_SIZE   = 0.26;  // octahedron size
+const SPACING_X   = 2.4;   // gap between nodes in a row (world units)
+const SPACING_Y   = 1.5;   // gap between rows, if they wrap
+const MAX_PER_ROW = 4;
+
+// Where the row sits, as an offset from the 0x01 anchor.
+// At rest CameraRig looks straight down -z from the anchor, 6 units
+// in front of the nodes, so:
+//   ROW_X = 0    centres the row on screen
+//   ROW_Y = -0.6 puts it just below the middle, under the heading
+const ROW_X = 0;
+const ROW_Y = -0.6;
+
+// Centred rows, left to right, wrapping downward.
+function rowLayout(count) {
+  const points = [];
+  for (let i = 0; i < count; i++) {
+    const row = Math.floor(i / MAX_PER_ROW);
+    const inRow = Math.min(MAX_PER_ROW, count - row * MAX_PER_ROW);
+    const col = i % MAX_PER_ROW;
+    const x = ROW_X + (col - (inRow - 1) / 2) * SPACING_X;
+    const y = ROW_Y - row * SPACING_Y;
+    points.push([x, y, 0]);
+  }
+  return points;
+}
 
 function hexId(i) {
   return `0x01.${String.fromCharCode(65 + i)}`; // 0x01.A, 0x01.B, ...
@@ -172,10 +194,7 @@ export default function ProjectNodes({ visible }) {
   // Compute positions ONCE for the current project count. If projects.length
   // changes (e.g. you add one), this recomputes — but only on count change,
   // not on hover state changes.
-  const positions = useMemo(
-    () => fibonacciSphere(projects.length, CLUSTER_RADIUS, Z_SQUASH, Y_SQUASH),
-    []
-  );
+  const positions = useMemo(() => rowLayout(projects.length), []);
 
   if (!visible) return null;
 

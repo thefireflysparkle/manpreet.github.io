@@ -13,6 +13,7 @@ export const profile = {
   // Reads like a git log entry or a status line, not a self-mythologizing one-liner.
   coreVector: "// shipping, learning, repeat.",
   location: "Bengaluru, IN",
+  timezone: "Asia/Kolkata", // drives the live local time in CONTACT
   origin: "12.9716°N, 77.5946°E",
   resumePath: "Manpreet_Kaur_Resume.pdf",
 };
@@ -42,23 +43,6 @@ export const engine = {
 // To add a project: append a new object. Position is computed automatically.
 // `id` is auto-generated from index in ProjectNodes.jsx (0x01.A, 0x01.B, ...).
 export const projects = [
-  {
-    title: "WalletX",
-    org: "Independent",
-    subtitle: "Wealth-Partitioning OS",
-    year: "2025",
-    summary:
-      "A non-custodial financial OS that lets users architect every rupee across purpose-built partitions.",
-    architecture:
-      "Cash, equity, crypto, and hard assets under one unified ledger. Built on a PERN + TypeScript stack chosen for ACID correctness (Postgres NUMERIC, Decimal.js) rather than convenience. Day-0 architecture covers cash partitions, transfers, and a per-partition encryption-key security model.",
-    metrics: [
-      { label: "PARTITIONS", value: "dynamic" },
-      { label: "MONEY",      value: "decimal-safe" },
-      { label: "ACID",       value: "strict" },
-    ],
-    stack: ["TypeScript", "React", "Fastify", "PostgreSQL", "Prisma", "Redis", "Zod"],
-    links: [{ label: "GITHUB", url: "https://github.com/thefireflysparkle" }],
-  },
   {
     title: "Caffèhop",
     org: "Independent",
@@ -113,40 +97,6 @@ export const projects = [
     stack: ["TypeScript", "Three.js", "Service Workers", "Chrome MV3"],
     links: [{ label: "GITHUB", url: "https://github.com/thefireflysparkle" }],
   },
-  {
-    title: "Algorithmic Trading Platform",
-    org: "Independent",
-    subtitle: "Automated trading system",
-    year: "2025",
-    summary:
-      "An automated trading system: market-data ingestion, strategy backtesting, and live order execution.",
-    architecture:
-      "Event-driven pipeline ingesting real-time market feeds. Strategy engine with a pluggable signal abstraction, vectorized backtesting over historical data, and a risk layer enforcing position limits before execution. Hot path kept allocation-free.",
-    metrics: [
-      { label: "BACKTEST", value: "vectorized" },
-      { label: "HOT PATH", value: "0-alloc" },
-      { label: "SIGNALS",  value: "pluggable" },
-    ],
-    stack: ["Python", "Pandas", "NumPy", "WebSockets", "asyncio"],
-    links: [{ label: "GITHUB", url: "https://github.com/thefireflysparkle" }],
-  },
-  {
-    title: "Real-Time Audio Analyzer",
-    org: "Independent",
-    subtitle: "FFT spectral visualization",
-    year: "2025",
-    summary:
-      "A browser-based audio analysis tool: live FFT spectral visualization, beat detection, and frequency-domain feature extraction.",
-    architecture:
-      "Web Audio API graph feeding an AnalyserNode. FFT bins mapped to a logarithmic frequency scale, smoothed with an exponential moving average. Beat detection via spectral-flux onset detection. Render loop decoupled from the audio thread, drawn on Canvas at 60fps.",
-    metrics: [
-      { label: "FFT",    value: "real-time" },
-      { label: "RENDER", value: "60fps" },
-      { label: "ONSET",  value: "spectral-flux" },
-    ],
-    stack: ["TypeScript", "Web Audio API", "Canvas", "DSP", "FFT"],
-    links: [{ label: "GITHUB", url: "https://github.com/thefireflysparkle" }],
-  },
 ];
 
 // ── Section 0x02: TEMPORAL LATTICE (Experience worldline) ──
@@ -196,10 +146,50 @@ export const skillBasis = {
   "CLOUD, AI & PRACTICES": ["AWS", "Docker", "CI/CD", "Vercel", "LLM APIs", "RAG", "System Design", "Testing", "Agile", "Code Review", "Git"],
 };
 
+// ── Section 0x04: LABS (interactive experiments) ──
+// Each lab is a standalone page under /labs/. To add one: append an
+// object here and add its route in App.jsx. `id` is the lab's address.
+export const labs = [
+  {
+    id: "0x04.A",
+    title: "Throat Geodesic Observatory",
+    subtitle: "mapping proper distance through a Morris–Thorne wormhole",
+    status: "ONLINE",
+    route: "/labs/wormhole",
+    summary:
+      "An explorable embedding diagram of a traversable wormhole. Orbit the throat, then walk the proper-distance coordinate ℓ from one mouth to the other and watch the geometry respond in real time.",
+    readouts: [
+      { label: "METRIC",   value: "Morris–Thorne" },
+      { label: "EMBED",    value: "z = r₀·asinh(ℓ/r₀)" },
+      { label: "MODULES",  value: "explore · geometry" },
+    ],
+    stack: ["React Three Fiber", "GLSL", "ParametricGeometry", "General Relativity"],
+  },
+];
+
 // Section registry — the coordinate map
+// `title` and `intro` are the on-page heading for each section (shown by
+// SectionHeader). ABOUT uses your name as its heading instead.
 export const sections = [
   { addr: "0x00", label: "ABOUT",      atmos: "main engine" },
-  { addr: "0x01", label: "PROJECTS",   atmos: "proofs" },
-  { addr: "0x02", label: "EXPERIENCE", atmos: "temporal lattice" },
-  { addr: "0x03", label: "CONTACT",    atmos: "signal broadcast" },
+  {
+    addr: "0x01", label: "PROJECTS",   atmos: "proofs",
+    title: "Selected work.",
+    intro: "Independent projects I've designed and built end to end. Hover a node to see how it works.",
+  },
+  {
+    addr: "0x02", label: "EXPERIENCE", atmos: "temporal lattice",
+    // no title: the timeline itself is the heading
+    intro: "Full-time roles run down the main line. Independent work runs alongside on the green line.",
+  },
+  {
+    addr: "0x03", label: "CONTACT",    atmos: "signal broadcast",
+    title: "Get in touch.",
+    intro: "I'm open to software engineering roles. Type a channel name below, or pick one directly.",
+  },
+  {
+    addr: "0x04", label: "LABS",       atmos: "laboratory for experiments",
+    title: "Labs.",
+    intro: "Interactive physics and graphics experiments I build to learn. Open one and try it.",
+  },
 ];

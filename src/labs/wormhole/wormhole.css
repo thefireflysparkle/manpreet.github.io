@@ -1,0 +1,457 @@
+/* ════════════════════════════════════════════════════════════════
+   Wormhole Lab: scoped theme + layout.
+   Every lab color lives on .lab-root (never :root), so nothing here
+   can leak into the portfolio. To reskin the lab, edit only the
+   variables in the first block.
+   The layout borrows the portfolio's HUD language (hairline frames,
+   translucent black panels, registry + scrubber), with its own values.
+   ════════════════════════════════════════════════════════════════ */
+
+.lab-root {
+  --wh-bg: #000000;
+  --wh-haze: #1a0a2e;
+  --wh-grid: #9d7bd8;
+  --wh-grid-dim: rgba(157, 123, 216, 0.25);
+  --wh-accent: #ffb000;
+  --wh-ink: #ece4e6;
+  --wh-ink-dim: #8a8a8a;
+  --wh-font: 'JetBrains Mono', monospace;
+}
+
+/* ── page ─────────────────────────────────────────────────────── */
+
+.lab-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  /* the haze glows behind the (transparent) canvas */
+  background: radial-gradient(ellipse at 50% 55%, var(--wh-haze) 0%, var(--wh-bg) 70%);
+  color: var(--wh-ink);
+  font-family: var(--wh-font);
+}
+
+.lab-root .lab-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.lab-root button {
+  font-family: inherit;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ── HUD frame (shared) ───────────────────────────────────────── */
+
+.lab-root .lab-hud {
+  position: absolute;
+  z-index: 2;
+  padding: 16px 18px;
+  border: 1px solid var(--wh-grid-dim);
+  background: color-mix(in srgb, var(--wh-bg) 60%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.lab-root .lab-hud-label {
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  color: var(--wh-ink-dim);
+  margin-bottom: 12px;
+}
+
+.lab-root .lab-hud-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  font-size: 11px;
+  line-height: 1.9;
+}
+.lab-root .lab-hud-key {
+  color: var(--wh-ink-dim);
+  letter-spacing: 0.15em;
+}
+.lab-root .lab-hud-val {
+  color: var(--wh-ink);
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.lab-root .lab-hud-val.is-accent {
+  color: var(--wh-accent);
+}
+
+.lab-root .lab-hud-divider {
+  height: 1px;
+  background: var(--wh-grid-dim);
+  margin: 12px 0 8px;
+}
+
+/* ── top-left: identity + readouts ────────────────────────────── */
+
+.lab-root .lab-hud-tl {
+  top: 24px;
+  left: 24px;
+  width: 310px;
+}
+
+.lab-root .lab-back {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--wh-ink-dim);
+  text-decoration: none;
+  transition: color 0.2s, transform 0.2s;
+}
+.lab-root .lab-back:hover,
+.lab-root .lab-back:focus-visible {
+  color: var(--wh-accent);
+  transform: translateX(-3px);
+}
+
+.lab-root .lab-id {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--wh-grid);
+  margin-bottom: 4px;
+}
+
+.lab-root .lab-title {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  color: var(--wh-ink);
+}
+
+.lab-root .lab-subtitle {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--wh-ink-dim);
+}
+
+/* ── top-right: module registry ───────────────────────────────── */
+
+.lab-root .lab-hud-tr {
+  top: 24px;
+  right: 24px;
+  min-width: 270px;
+}
+
+.lab-root .lab-reg-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 7px 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--wh-ink-dim);
+  text-align: left;
+  transition: color 0.2s, transform 0.2s;
+}
+.lab-root .lab-reg-item:hover {
+  color: var(--wh-ink);
+  transform: translateX(-3px);
+}
+.lab-root .lab-reg-item.active {
+  color: var(--wh-accent);
+}
+.lab-root .lab-reg-addr {
+  width: 30px;
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+.lab-root .lab-reg-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.lab-root .lab-reg-label {
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+.lab-root .lab-reg-atmos {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  opacity: 0.5;
+}
+.lab-root .lab-reg-marker {
+  font-size: 9px;
+  flex-shrink: 0;
+}
+
+/* ── geometry module: field notes ─────────────────────────────── */
+
+.lab-root .lab-notes {
+  left: 24px;
+  bottom: 56px;
+  width: 310px;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--wh-ink-dim);
+}
+.lab-root .lab-notes p + p {
+  margin-top: 8px;
+}
+.lab-root .lab-notes em {
+  font-style: normal;
+  color: var(--wh-ink);
+}
+
+/* ── geometry module: ℓ scrubber ──────────────────────────────── */
+
+.lab-root .lab-scrubber {
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 90vw);
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 14px 22px 10px;
+}
+.lab-root .lab-scrubber > .lab-hud-key {
+  font-size: 15px;
+  line-height: 1;
+  color: var(--wh-accent);
+  padding-top: 2px;
+}
+.lab-root .lab-scrubber-body {
+  flex: 1;
+}
+
+/* the native range input, restyled: a thin track, filled in amber from
+   the throat (center) to the thumb, and a diamond thumb */
+.lab-root .lab-scrubber input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+.lab-root .lab-scrubber input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--wh-grid-dim) 0 var(--lo),
+    var(--wh-accent) var(--lo) var(--hi),
+    var(--wh-grid-dim) var(--hi) 100%
+  );
+}
+.lab-root .lab-scrubber input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--wh-grid-dim) 0 var(--lo),
+    var(--wh-accent) var(--lo) var(--hi),
+    var(--wh-grid-dim) var(--hi) 100%
+  );
+}
+.lab-root .lab-scrubber input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  background: var(--wh-accent);
+  border: none;
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px var(--wh-accent);
+}
+.lab-root .lab-scrubber input[type="range"]::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  background: var(--wh-accent);
+  border: none;
+  border-radius: 0;
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px var(--wh-accent);
+}
+.lab-root .lab-scrubber input[type="range"]:focus-visible {
+  outline: 1px dashed var(--wh-grid);
+  outline-offset: 4px;
+}
+
+.lab-root .lab-scrubber-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.lab-root .lab-scrubber-ticks button {
+  padding: 2px 0;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--wh-ink-dim);
+  transition: color 0.2s;
+}
+.lab-root .lab-scrubber-ticks button:hover,
+.lab-root .lab-scrubber-ticks button:focus-visible {
+  color: var(--wh-accent);
+}
+
+/* ── explore module: hint ─────────────────────────────────────── */
+
+.lab-root .lab-hint {
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--wh-ink-dim);
+  white-space: pre;
+}
+
+/* ── stamp ────────────────────────────────────────────────────── */
+
+.lab-root .lab-stamp {
+  position: absolute;
+  z-index: 2;
+  left: 24px;
+  bottom: 24px;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--wh-ink-dim);
+  opacity: 0.6;
+}
+
+/* ── 3D labels (drei <Html>, rendered inside .lab-root) ───────── */
+
+.lab-root .wh-label {
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--wh-font);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--wh-grid);
+  text-shadow: 0 0 8px var(--wh-bg);
+}
+
+.lab-root .wh-label small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--wh-ink-dim);
+}
+
+.lab-root .wh-label--throat {
+  color: var(--wh-accent);
+}
+
+/* probe readout: sits just right of the probe point */
+.lab-root .wh-probe {
+  transform: translate(12px, -50%);
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 3px 7px;
+  border-left: 1px solid var(--wh-accent);
+  background: color-mix(in srgb, var(--wh-bg) 70%, transparent);
+  font-family: var(--wh-font);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--wh-accent);
+  font-variant-numeric: tabular-nums;
+}
+.lab-root .wh-probe small {
+  display: block;
+  font-size: 0.6rem;
+  color: var(--wh-ink-dim);
+}
+
+/* ── overlays: scanlines + vignette (same feel as the portfolio) ─ */
+
+.lab-root .lab-crt,
+.lab-root .lab-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.lab-root .lab-crt {
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 2px,
+    color-mix(in srgb, var(--wh-bg) 22%, transparent) 3px
+  );
+}
+.lab-root .lab-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    color-mix(in srgb, var(--wh-bg) 70%, transparent) 100%
+  );
+}
+
+/* ── no-WebGL note ────────────────────────────────────────────── */
+
+.lab-root .lab-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  text-align: center;
+  color: var(--wh-ink-dim);
+  font-size: 0.85rem;
+}
+
+.lab-root .lab-fallback strong {
+  color: var(--wh-ink);
+  font-weight: 500;
+}
+
+/* ── smaller screens ──────────────────────────────────────────── */
+
+@media (max-width: 1100px), (max-height: 700px) {
+  .lab-root .lab-notes { display: none; }
+}
+
+@media (max-width: 760px) {
+  .lab-root .lab-hud-tl {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    padding: 12px 14px;
+  }
+  .lab-root .lab-subtitle,
+  .lab-root .lab-stamp,
+  .lab-root .lab-hint {
+    display: none;
+  }
+  .lab-root .lab-hud-row { font-size: 10px; line-height: 1.7; }
+
+  /* registry becomes a two-button bar along the bottom */
+  .lab-root .lab-hud-tr {
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    min-width: 0;
+    display: flex;
+    gap: 12px;
+    padding: 6px 14px;
+  }
+  .lab-root .lab-hud-tr .lab-hud-label,
+  .lab-root .lab-reg-atmos,
+  .lab-root .lab-reg-addr {
+    display: none;
+  }
+  .lab-root .lab-reg-item { flex: 1; font-size: 10px; }
+
+  .lab-root .lab-scrubber {
+    bottom: 64px;
+    width: calc(100% - 24px);
+    padding: 12px 14px 8px;
+  }
+}

@@ -12,10 +12,10 @@ import { criticallyDamped, clamp } from "../lib/math";
 //  into targets with zero overshoot.
 // ════════════════════════════════════════════════════════════════
 
-const SECTION_COUNT = 4; // 0x00..0x03
+const SECTION_COUNT = 5; // 0x00..0x04
 
 export function useSpacetimeNav() {
-  // T = which temporal interval (section) we're at. Continuous 0..3.
+  // T = which temporal interval (section) we're at. Continuous 0..4.
   const [T, setT] = useState(0);
   // free-look viewport offset within a section
   const [viewport, setViewport] = useState([0, 0]);
@@ -62,7 +62,7 @@ export function useSpacetimeNav() {
       if (k === "z" || k === "[") stepT(-1);
       if (k === "x" || k === "]") stepT(1);
       // number keys jump directly
-      if (["1", "2", "3", "4"].includes(k)) jumpTo(parseInt(k, 10) - 1);
+      if (["1", "2", "3", "4", "5"].includes(k)) jumpTo(parseInt(k, 10) - 1);
       // home
       if (k === "0") jumpTo(0);
     };

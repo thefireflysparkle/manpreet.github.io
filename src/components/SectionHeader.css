@@ -1,0 +1,43 @@
+/* ════════ SectionHeader — shared by every section ════════
+ * Matches the 0x00 MAIN ENGINE rhythm: light address line, heavy
+ * title, quiet one-line intro.
+ */
+.sec-header {
+  margin-bottom: 22px;
+}
+
+/* SECTION 0x0N · LABEL · ATMOS */
+.sec-addr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin-bottom: 14px;
+}
+.sec-addr-root  { color: #888888; }
+.sec-addr-sep   { color: #ffb000; }
+.sec-addr-label { color: #ffffff; font-weight: 600; }
+.sec-addr-atmos { color: #888888; }
+
+.sec-title {
+  font-size: clamp(30px, 4.2vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin-bottom: 10px;
+  color: #ffffff;
+}
+
+.sec-intro {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #c0c0c0;
+  max-width: 560px;
+}
+
+/* short laptop screens: tighten so content clears the HUD */
+@media (max-height: 760px) {
+  .sec-header { margin-bottom: 16px; }
+  .sec-addr { margin-bottom: 10px; }
+  .sec-title { font-size: clamp(28px, 3.6vw, 36px); margin-bottom: 8px; }
+}

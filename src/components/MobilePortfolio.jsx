@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
+import { Link } from "react-router-dom";
 import {
   profile,
   socials,
@@ -7,6 +8,7 @@ import {
   projects,
   worldline,
   events,
+  labs,
 } from "../data/portfolio";
 import "./MobilePortfolio.css";
 
@@ -217,6 +219,40 @@ export default function MobilePortfolio() {
             </Reveal>
           ))}
         </div>
+      </Section>
+
+      {/* ── LABS ── */}
+      <Section addr="0x05" label="LABS">
+        {labs.map((lab, i) => (
+          <Reveal key={lab.id} delay={i * 0.06}>
+            <div className="mob-project">
+              <div className="mob-project-head">
+                <div>
+                  <div className="mob-project-title">{lab.title}</div>
+                  <div className="mob-project-sub">{lab.subtitle}</div>
+                </div>
+                <span className="mob-project-year">{lab.id}</span>
+              </div>
+
+              <p className="mob-project-desc">{lab.summary}</p>
+
+              <div className="mob-project-metrics">
+                {lab.readouts.map((r) => (
+                  <div key={r.label} className="mob-metric">
+                    <span className="mob-metric-label">{r.label}</span>
+                    <span className="mob-metric-value">{r.value}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mob-project-links">
+                <Link to={lab.route} className="mob-link-btn">
+                  ENTER LAB →
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+        ))}
       </Section>
 
       <footer className="mob-footer">

@@ -18,6 +18,7 @@ const SECTION_ANCHORS = [
   [9, 0.5, 6],    // 0x01 PROOFS
   [4, -7, 6.5],   // 0x02 TEMPORAL LATTICE
   [-8, 2, 6],     // 0x03 SIGNAL BROADCAST
+  [-2, 4.5, 6.5], // 0x04 LABS
 ];
 
 export default function CameraRig({ T, viewport }) {
@@ -43,10 +44,14 @@ export default function CameraRig({ T, viewport }) {
 
     camera.position.set(baseX + offX, baseY + offY, baseZ);
 
-    // always look slightly ahead along the worldline — toward the
-    // midpoint between current and next anchor
-    const lx = baseX + (b[0] - a[0]) * 0.15 + offX * 0.5;
-    const ly = baseY + (b[1] - a[1]) * 0.15 + offY * 0.5;
+    // look slightly ahead along the worldline while travelling. The
+    // lean peaks mid-flight and fades to zero at each anchor, so a
+    // section at rest is always framed straight-on — whichever side
+    // you arrived from (T settles to 0.9999… from below, which used
+    // to make floor(T) pick the previous segment and skew the view).
+    const lean = 0.15 * Math.sin(Math.PI * frac);
+    const lx = baseX + (b[0] - a[0]) * lean + offX * 0.5;
+    const ly = baseY + (b[1] - a[1]) * lean + offY * 0.5;
     const lz = baseZ - 6;
     lookTarget.current.set(lx, ly, lz);
     camera.lookAt(lookTarget.current);

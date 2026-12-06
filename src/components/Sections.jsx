@@ -1,13 +1,15 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { engine, profile, socials, skillBasis } from "../data/portfolio";
+import { engine, profile, socials, skillBasis, projects } from "../data/portfolio";
 import { EASE } from "../lib/math";
 import WorldlineOverlay from "./WorldlineOverlay";
+import LabsPanel from "./LabsPanel";
+import SectionHeader, { SectionAddress } from "./SectionHeader";
 import "./Sections.css";
 
 // ════════════════════════════════════════════════════════════════
 //  Section overlays
-//  0x00 MAIN ENGINE and 0x03 SIGNAL BROADCAST render as fixed HTML
+//  0x00 MAIN ENGINE, 0x03 SIGNAL BROADCAST and 0x04 LABS render as fixed HTML
 //  panels. 0x01 and 0x02 live in 3D space.
 // ════════════════════════════════════════════════════════════════
 
@@ -43,9 +45,7 @@ function MainEngine({ active }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.4, ease: EASE.reindex }}
         >
-          <div className="engine-addr mono-label">
-            SECTION 0x00 · MAIN ENGINE
-          </div>
+          <SectionAddress index={0} className="engine-addr" />
 
           <div className="engine-core">
             <h1 className="engine-name">{profile.name}</h1>
@@ -83,6 +83,55 @@ function MainEngine({ active }) {
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+// ── 0x03 — live status strip ──
+// Tells a visitor what time it is where you are, and whether that's
+// working hours, so they know when to expect a reply.
+function ContactStatus() {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 15000);
+    return () => clearInterval(id);
+  }, []);
+
+  const tz = profile.timezone;
+  const time = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
+  const zone = now
+    .toLocaleTimeString("en-IN", { timeZone: tz, timeZoneName: "short" })
+    .split(" ")
+    .pop();
+  const hour = parseInt(now.toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: tz }), 10);
+  const workingHours = hour >= 9 && hour < 21;
+  const status = engine.specs.find((s) => s.key === "STATUS")?.note;
+
+  return (
+    <div className="contact-status">
+      <div className="contact-stat">
+        <span className="contact-stat-key">LOCAL TIME</span>
+        <span className="contact-stat-val">
+          {time} <span className="contact-stat-dim">{zone}</span>
+        </span>
+      </div>
+      <div className="contact-stat">
+        <span className="contact-stat-key">BASED IN</span>
+        <span className="contact-stat-val">{profile.location}</span>
+      </div>
+      <div className="contact-stat">
+        <span className="contact-stat-key">AVAILABILITY</span>
+        <span className={`contact-stat-val ${workingHours ? "is-on" : "is-off"}`}>
+          {workingHours ? "● working hours" : "○ after hours"}
+        </span>
+      </div>
+      {status && (
+        <div className="contact-stat">
+          <span className="contact-stat-key">STATUS</span>
+          <span className="contact-stat-val">{status}</span>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -154,10 +203,8 @@ function SignalBroadcast({ active }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.4, ease: EASE.reindex }}
         >
-          <div className="signal-addr mono-label">
-            SECTION 0x03 · SIGNAL BROADCAST
-          </div>
-          <h2 className="signal-title">Open a channel.</h2>
+          <SectionHeader index={3} />
+          <ContactStatus />
 
           <div className="terminal">
             <div className="terminal-history" ref={historyRef} data-scrollable>
@@ -204,19 +251,26 @@ function SignalBroadcast({ active }) {
   );
 }
 
-function SpatialLabel({ active, addr, name, hint }) {
+// ── 0x01 — PROOFS heading ──
+// The project nodes live in 3D on the left; the heading sits in the
+// open space on the right so it never covers a node.
+function ProjectsHeader({ active }) {
   return (
     <AnimatePresence>
       {active && (
         <motion.div
-          className="section-panel spatial-label"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.4, ease: EASE.transform }}
+          className="section-panel projects-header"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4, ease: EASE.reindex }}
         >
-          <div className="mono-label">{addr} · {name}</div>
-          <div className="spatial-hint">{hint}</div>
+          <SectionHeader index={1} />
+          <div className="projects-meta">
+            <span>{String(projects.length).padStart(2, "0")} PROJECTS</span>
+            <span className="projects-meta-dot">·</span>
+            <span>W A S D TO LOOK AROUND</span>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -227,14 +281,10 @@ export default function Sections({ T, sectionIndex }) {
   return (
     <>
       <MainEngine active={sectionIndex === 0 && T < 0.5} />
-      <SpatialLabel
-        active={sectionIndex === 1 && T > 0.5 && T < 1.5}
-        addr="0x01"
-        name="PROOFS & IMPLEMENTATIONS"
-        hint="hover a node to project its architecture · W/A/S/D to traverse"
-      />
+      <ProjectsHeader active={sectionIndex === 1 && T > 0.5 && T < 1.5} />
       <WorldlineOverlay active={sectionIndex === 2 && T > 1.5 && T < 2.5} />
-      <SignalBroadcast active={sectionIndex === 3 && T > 2.5} />
+      <SignalBroadcast active={sectionIndex === 3 && T > 2.5 && T < 3.5} />
+      <LabsPanel active={sectionIndex === 4 && T > 3.5} />
     </>
   );
 }

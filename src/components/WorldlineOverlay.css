@@ -1,207 +1,174 @@
 /* ════════════════════════════════════════════════════════════════
-   WorldlineOverlay — 2D vertical timeline rendered in the UI layer.
-   Sits on top of the manifold background, replaces the 3D worldline.
-   Three columns: awards (left) · spine (center) · events (right).
+   WorldlineOverlay — 0x02 EXPERIENCE.
+   Same centred 620px column as 0x00 / 0x03 / 0x04, so the left edge
+   clears the top-left HUD. Header → scrolling timeline → awards strip.
    ════════════════════════════════════════════════════════════════ */
 
 .worldline-overlay {
-  /* full-section centered panel */
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: min(1100px, calc(100vw - 100px));
-  height: min(640px, calc(100vh - 200px));
+  width: min(620px, calc(100vw - 96px));
+  /* fill the space between the top HUD and the worldline scrubber */
+  height: min(600px, calc(100vh - 210px));
+  margin-top: 10px;
   display: flex;
   flex-direction: column;
+  font-family: 'JetBrains Mono', monospace;
 }
 
 .wlo-header {
-  margin-bottom: 24px;
+  flex-shrink: 0;
+  margin-bottom: 18px;
 }
 
-.wlo-hint {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: #cacaca;
-  margin-top: 6px;
-}
-
-/* 3-column layout: awards | spine | events */
-.wlo-grid {
-  display: grid;
-  grid-template-columns: 1fr 28px 1fr;
-  gap: 24px;
+/* ── timeline ── */
+.wlo-timeline {
   flex: 1;
-  min-height: 0;     /* allows the child scrollers to actually scroll */
-}
-
-/* column labels */
-.wlo-col-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.3em;
-  color: #ffb000;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(255, 176, 0, 0.2);
-  margin-bottom: 16px;
-}
-
-/* AWARDS column — right-aligned content */
-.wlo-awards {
-  text-align: right;
+  min-height: 0;          /* lets the column actually scroll */
   overflow-y: auto;
-  padding-right: 16px;
+  padding-right: 10px;
+  /* fade the bottom edge so scrolled content doesn't end in a hard cut */
+  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent);
+          mask-image: linear-gradient(to bottom, #000 88%, transparent);
 }
-.wlo-awards .wlo-col-label { text-align: right; }
 
-.wlo-award {
+.wlo-track {
   position: relative;
-  padding: 10px 0 14px;
-  margin-bottom: 4px;
+  padding-left: 30px;
+  padding-bottom: 24px;
 }
 
-/* award marker — small diamond pointing toward the spine */
-.wlo-award-marker {
+/* the spine: the white main line */
+.wlo-spine {
   position: absolute;
-  right: -22px;   /* sits on the spine */
-  top: 18px;
-  width: 8px;
-  height: 8px;
-  background: #ffb000;
-  transform: rotate(45deg);
-}
-
-.wlo-award-year {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: #ffb000;
-  margin-bottom: 4px;
-}
-.wlo-award-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
-  font-weight: 700;
-  color: #ffffff;
-  margin-bottom: 4px;
-}
-.wlo-award-note {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  line-height: 1.55;
-  color: #aaaaaa;
-}
-
-/* SPINE column — the causal worldline itself */
-.wlo-line {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  padding-top: 32px;   /* aligns with first row */
-}
-.wlo-line-spine {
-  position: absolute;
-  top: 32px;
+  left: 4px;
+  top: 6px;
   bottom: 0;
-  left: 50%;
   width: 1px;
-  background: linear-gradient(180deg,
-    rgba(255, 255, 255, 0.3) 0%,
-    rgba(255, 255, 255, 0.3) 70%,
-    rgba(0, 255, 102, 0.3) 70%,
-    rgba(0, 255, 102, 0.3) 100%);
-  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.35);
 }
-.wlo-line-pulse {
+.wlo-pulse {
   position: absolute;
-  top: 32px;
-  left: 50%;
+  left: 2px;
   width: 5px;
   height: 5px;
-  background: #ffb000;
   border-radius: 50%;
-  transform: translateX(-50%);
+  background: #ffb000;
   box-shadow: 0 0 12px #ffb000;
-}
-
-/* EVENTS column — left-aligned content */
-.wlo-events {
-  overflow-y: auto;
-  padding-left: 16px;
 }
 
 .wlo-event {
   position: relative;
-  padding: 10px 0 18px;
-  margin-bottom: 4px;
+  padding-bottom: 22px;
 }
+.wlo-event:last-child { padding-bottom: 0; }
 
-/* event marker — square on the spine */
+/* square marker sitting on the spine */
 .wlo-event-marker {
   position: absolute;
-  left: -22px;
-  top: 16px;
+  left: -30px;
+  top: 3px;
   width: 9px;
   height: 9px;
   background: #ffffff;
-  border: 1px solid #ffffff;
+}
+.wlo-event.wlo-branch {
+  /* branched work is indented off the main line */
+  margin-left: 14px;
 }
 .wlo-event.wlo-branch .wlo-event-marker {
+  left: -30px;
   background: #00ff66;
-  border-color: #00ff66;
   box-shadow: 0 0 8px rgba(0, 255, 102, 0.5);
+}
+/* the green line: branches off the spine and runs alongside it */
+.wlo-event.wlo-branch::before {
+  content: "";
+  position: absolute;
+  left: -26px;
+  top: 7px;
+  bottom: 0;
+  width: 1px;
+  background: rgba(0, 255, 102, 0.5);
+}
+.wlo-event.wlo-branch::after {
+  /* short connector from the main spine to the branch */
+  content: "";
+  position: absolute;
+  left: -40px;
+  top: 7px;
+  width: 14px;
+  height: 1px;
+  background: rgba(0, 255, 102, 0.5);
 }
 
 .wlo-event-period {
-  font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
   letter-spacing: 0.18em;
   color: #ffb000;
   margin-bottom: 4px;
 }
 .wlo-event-role {
-  font-family: 'JetBrains Mono', monospace;
   font-size: 14px;
   font-weight: 700;
   color: #ffffff;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 .wlo-event-org {
-  font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
-  color: #00ff66;
+  color: #cacaca;
   margin-bottom: 8px;
 }
 .wlo-event.wlo-branch .wlo-event-org {
   color: #00ff66;
-  font-weight: 600;
 }
 .wlo-event-desc {
-  font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
   line-height: 1.65;
   color: #c0c0c0;
 }
 
-/* ── responsive: stack columns on small screens ── */
+/* ── recognition strip (mirrors the 0x00 spec strip) ── */
+.wlo-awards {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.wlo-award {
+  background: #000;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.wlo-award-year {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: #ffb000;
+}
+.wlo-award-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.35;
+}
+.wlo-award-note {
+  font-size: 9px;
+  line-height: 1.45;
+  color: #888888;
+}
+
+/* ── responsive ── */
 @media (max-width: 780px) {
   .worldline-overlay {
     width: calc(100vw - 32px);
     height: calc(100vh - 180px);
   }
-  .wlo-grid {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-  .wlo-awards {
-    text-align: left;
-    padding-right: 0;
-  }
-  .wlo-awards .wlo-col-label { text-align: left; }
-  .wlo-award-marker {
-    right: auto;
-    left: -16px;
-  }
-  .wlo-line { display: none; }   /* no spine on mobile, just stacked */
+  .wlo-awards { grid-template-columns: 1fr; }
 }
