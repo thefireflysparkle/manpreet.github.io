@@ -104,24 +104,15 @@ export const projects = [
 export const worldline = [
   {
     t: 0,
-    role: "Integration Developer Intern",
-    org: "Deloitte U.S.I.",
-    period: "JAN 2022 — JUN 2022",
-    event:
-      "Built 20+ HL7/XML integration interfaces for healthcare message flows across distributed systems — structured logging, retry handling, exception-safe parsing. Automated MOVEit file-transfer pipelines, improving data accuracy 30%.",
-    branch: null,
-  },
-  {
-    t: 1,
     role: "Software Engineer",
     org: "Deloitte U.S.I.",
     period: "JUL 2022 — PRESENT",
     event:
-      "Built and scaled backend services and REST APIs across 12+ production applications serving 1M+ users, sustaining 99.9% uptime and sub-200ms p95 via query optimization on PostgreSQL, MongoDB, and SQL Server. Built GitHub Actions CI/CD pipelines with Docker, cutting production defects 60% and raising team velocity 40%; mentored 8 engineers through code and design reviews. Shipped 3 production React/TypeScript front-ends in 6 months, plus modular Node.js/Express microservices integrating 12+ third-party APIs.",
+      "Production systems for US state governments, built with program staff and end users. State of Oregon, Benefits Management: turned a new payment policy into rolling dollar and count limits across daily and monthly payment runs; built an outbound SQL Server pipeline sending recipient updates to the state's claims system; wrote scoped production data fixes; cut a 3.5 GB memory grant on a search query over a 54M-row table. Maryland DOT, Frontend Platform: led the Angular Material to PrimeNG migration during an Angular 8 to 12 upgrade across 500+ screens, built a keyboard shortcut service for 15 finance screens, and used Claude and GitHub Copilot to implement, review and document features.",
     branch: null,
   },
   {
-    t: 2,
+    t: 1,
     role: "Independent Engineering",
     org: "WalletX · Caffèhop · CodeLens · Stellarcast",
     period: "2025 — PRESENT",
@@ -140,10 +131,12 @@ export const events = [
 
 // ── Skills (rendered in 0x00 Main Engine) ──
 export const skillBasis = {
-  LANGUAGES:            ["JavaScript", "TypeScript", "Python", "C#", "SQL"],
-  "BACKEND & DATA":      ["Node.js", "Express", "REST APIs", "Microservices", "PostgreSQL", "MongoDB", "SQL Server", "Redis"],
-  FRONTEND:             ["React", "Next.js", "Angular", "Tailwind CSS"],
-  "CLOUD, AI & PRACTICES": ["AWS", "Docker", "CI/CD", "Vercel", "LLM APIs", "RAG", "System Design", "Testing", "Agile", "Code Review", "Git"],
+  // Mirrors TECHNICAL SKILLS on the résumé (Backend, Frontend and Tooling
+  // share one row to keep the About layout at four rows).
+  LANGUAGES: ["Python", "SQL (T-SQL)", "TypeScript", "JavaScript", "C#"],
+  DATA:      ["SQL Server", "MongoDB", "ETL batch pipelines", "Data validation", "File-based integrations", "Query optimization"],
+  AI:        ["RAG", "Vector embeddings", "Semantic retrieval", "LLM APIs (Gemini, Ollama, Mistral)", "Prompt engineering", "Claude", "GitHub Copilot"],
+  "BACKEND, FRONTEND & TOOLING": ["Node.js", "Express", "FastAPI", ".NET MVC", "REST APIs", "React", "Next.js", "Angular", "Git", "GitHub Actions", "Jest", "Vercel", "Render"],
 };
 
 // ── Section 0x04: LABS (interactive experiments) ──
@@ -153,6 +146,7 @@ export const labs = [
   {
     id: "0x04.A",
     title: "Throat Geodesic Observatory",
+    topic: "general relativity", // short tag shown under the tile
     subtitle: "mapping proper distance through a Morris–Thorne wormhole",
     status: "ONLINE",
     route: "/labs/wormhole",

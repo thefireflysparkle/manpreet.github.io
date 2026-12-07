@@ -8,8 +8,8 @@ import "./LabsPanel.css";
 
 // ════════════════════════════════════════════════════════════════
 //  0x04 — LABS
-//  A registry of interactive experiments. Each card links out to a
-//  standalone lab page (src/labs/...). The card preview is a small
+//  A gallery grid of interactive experiments. Each tile links out to a
+//  standalone lab page (src/labs/...). The tile preview is a small
 //  2D-canvas sketch of the experiment, so the portfolio never runs
 //  a second WebGL context alongside the manifold.
 // ════════════════════════════════════════════════════════════════
@@ -119,44 +119,56 @@ const PREVIEWS = {
   "/labs/wormhole": WormholePreview,
 };
 
-function LabCard({ lab }) {
+// ── the experiment grid ──
+// A gallery of tiles, three per row: square preview on top, caption
+// underneath. A new entry in `labs` takes the next tile. Empty slots
+// pad out the last row so the grid always reads as a list that grows.
+const COLUMNS = 3;
+
+// "0x04.A" → "0x04.B", "0x04.C", … for the empty slots
+function slotId(index) {
+  return `0x04.${String.fromCharCode(65 + index)}`;
+}
+
+function LabTile({ lab }) {
   const Preview = PREVIEWS[lab.route];
   return (
-    <article className="lab-card">
-      <div className="lab-preview">
-        {Preview && <Preview />}
-        <span className="lab-preview-tag">FIG. {lab.id}</span>
+    <Link className="lab-tile" to={lab.route} title={lab.subtitle}>
+      <div className="lab-tile-thumb">
+        {Preview ? <Preview /> : <span className="lab-tile-fallback">{lab.id}</span>}
+        <span className="lab-tile-id">{lab.id}</span>
+        <span className="lab-tile-status">● {lab.status}</span>
+        <span className="lab-tile-enter">ENTER →</span>
       </div>
-
-      <div className="lab-body">
-        <div className="lab-meta">
-          <span className="lab-id">{lab.id}</span>
-          <span className="lab-status">● {lab.status}</span>
-        </div>
-        <h3 className="lab-card-title">{lab.title}</h3>
-        <div className="lab-card-sub">{lab.subtitle}</div>
-        <p className="lab-summary">{lab.summary}</p>
-
-        <div className="lab-readouts">
-          {lab.readouts.map((r) => (
-            <div key={r.label} className="lab-readout">
-              <span className="lab-readout-key">{r.label}</span>
-              <span className="lab-readout-val">{r.value}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="lab-stack">{lab.stack.join(" · ")}</div>
-
-        <Link className="lab-enter" to={lab.route}>
-          ENTER OBSERVATORY →
-        </Link>
+      <div className="lab-tile-caption">
+        <span className="lab-tile-title">{lab.title}</span>
+        {lab.topic && <span className="lab-tile-topic">{lab.topic}</span>}
       </div>
-    </article>
+    </Link>
+  );
+}
+
+function EmptySlot({ index }) {
+  return (
+    <div className="lab-tile is-empty" aria-hidden="true">
+      <div className="lab-tile-thumb">
+        <span className="lab-tile-id">{slotId(index)}</span>
+        <span className="lab-tile-empty-mark">+</span>
+      </div>
+      <div className="lab-tile-caption">
+        <span className="lab-tile-title">slot open</span>
+        <span className="lab-tile-topic">next experiment compiling</span>
+      </div>
+    </div>
   );
 }
 
 export default function LabsPanel({ active }) {
+  // pad to a full row (and always leave at least one open slot)
+  const total = Math.max(COLUMNS, Math.ceil((labs.length + 1) / COLUMNS) * COLUMNS);
+  const empties = Array.from({ length: total - labs.length }, (_, i) => labs.length + i);
+  const rows = total / COLUMNS;
+
   return (
     <AnimatePresence>
       {active && (
@@ -169,11 +181,22 @@ export default function LabsPanel({ active }) {
         >
           <SectionHeader index={4} />
 
-          {labs.map((lab) => (
-            <LabCard key={lab.id} lab={lab} />
-          ))}
+          <div className="labs-index">
+            <span>EXPERIMENT INDEX</span>
+            <span className="labs-index-count">
+              {String(labs.length).padStart(2, "0")} ONLINE
+            </span>
+          </div>
 
-          <div className="labs-footer cursor-blink">// next experiment compiling</div>
+          {/* past one row the grid scrolls inside the panel */}
+          <div className="labs-grid" {...(rows > 1 ? { "data-scrollable": true } : {})}>
+            {labs.map((lab) => (
+              <LabTile key={lab.id} lab={lab} />
+            ))}
+            {empties.map((i) => (
+              <EmptySlot key={i} index={i} />
+            ))}
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
